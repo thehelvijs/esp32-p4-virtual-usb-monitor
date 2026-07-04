@@ -1,0 +1,16 @@
+# ESP-IDF build artifacts
+build/
+managed_components/
+dependencies.lock
+sdkconfig
+sdkconfig.old
+
+# Logs
+*.log
+
+# Editor/OS
+.vscode/
+.DS_Store
+
+# Superpowers skill scratch docs
+docs/superpowers/

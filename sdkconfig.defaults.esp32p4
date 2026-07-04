@@ -1,0 +1,27 @@
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_SPEED_200M=y
+
+# This board's ESP32-P4 is chip revision v1.3 (pre-production silicon) -- same
+# Waveshare ESP32-P4-Nano board/batch validated in esp32-p4-cam. ESP-IDF 6.0+
+# defaults to requiring v3.1+; without this esptool refuses to flash ("requires
+# chip revision in range [v3.1 - v3.99]"). Don't change without checking your
+# board's actual chip revision (esptool.py prints it on connect).
+CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y
+CONFIG_ESP32P4_REV_MIN_100=y
+
+# rtc_clk_cpu_freq_mhz_to_config() only accepts 360/180/90 MHz for chips below
+# rev v3.0 -- 400MHz needs the v3.0+-only CPLL. Asserts on boot otherwise.
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_360=y
+
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+
+CONFIG_CACHE_L2_CACHE_256KB=y
+CONFIG_CACHE_L2_CACHE_LINE_128B=y
+
+CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+
+CONFIG_EXAMPLE_LCD_BUF_COUNT=2
+
+# Required on this chip revision -- see the comment above panel_cfg.in_color_format
+# in main/app_lcd.c for why RGB565->RGB888 bridge conversion doesn't work here.
+CONFIG_LCD_PIXEL_FORMAT_RGB888=y

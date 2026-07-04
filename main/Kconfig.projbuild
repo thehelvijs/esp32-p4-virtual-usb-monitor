@@ -1,0 +1,144 @@
+menu "Example Configuration"
+
+    menu "TinyUSB Configuration"
+
+        config TUSB_VID
+            hex "USB Device VID"
+            default 0x303A
+        config TUSB_PID
+            hex "USB Device PID"
+            default 0x2986
+        config TUSB_MANUFACTURER
+            string "USB Device Manufacture"
+            default "Espressif"
+        config TUSB_PRODUCT
+            string "Product Name"
+            default "Vendor"
+
+        choice TINYUSB_RHPORT
+            prompt "TinyUSB PHY"
+            default TINYUSB_RHPORT_HS
+            help
+                Allows set the USB PHY Controller for TinyUSB: HS (USB OTG2.0 PHY for HighSpeed).
+
+            config TINYUSB_RHPORT_HS
+                bool "HS"
+        endchoice
+
+    endmenu
+
+    menu "USB extend screen configuration"
+        # NOTE: these Kconfig names are inherited from Espressif's usb_extend_screen
+        # example verbatim -- HEIGHT actually holds the horizontal resolution and
+        # WIDTH the vertical one (see EXAMPLE_LCD_H_RES/V_RES in app_lcd.h).
+        config USB_EXTEND_SCREEN_HEIGHT
+            int "USB extend screen horizontal resolution"
+            default 800
+            help
+                Raspberry Pi 7" Touch Display v1.1 native horizontal resolution.
+
+        config USB_EXTEND_SCREEN_WIDTH
+            int "USB extend screen vertical resolution"
+            default 480
+            help
+                Raspberry Pi 7" Touch Display v1.1 native vertical resolution.
+
+        config USB_EXTEND_SCREEN_JPEG_QUALITY
+            int "USB extend screen jpeg quality"
+            default 9
+            range 1 10
+            help
+                USB extend screen jpeg quality
+
+        config USB_EXTEND_SCREEN_MAX_FPS
+            int "USB extend screen max fps"
+            default 60
+            range 1 60
+            help
+                USB extend screen max fps
+
+        config USB_EXTEND_SCREEN_FRAME_LIMIT_B
+            int "Maximum frame image (B)"
+            default 800000
+            help
+                The maximum length of a single frame image transmitted from Windows.
+    endmenu
+
+    menu "Display hardware configuration"
+        config APP_LCD_I2C_SDA_GPIO
+            int "I2C SDA GPIO (touch + ATtiny88 power controller)"
+            default 7
+
+        config APP_LCD_I2C_SCL_GPIO
+            int "I2C SCL GPIO (touch + ATtiny88 power controller)"
+            default 8
+
+        config APP_LCD_DSI_PHY_LDO_CHAN
+            int "Internal LDO channel powering VDD_MIPI_DPHY"
+            default 3
+            help
+                LDO_VO3 feeds the ESP32-P4's MIPI DSI PHY on Espressif's own EV board;
+                this is fixed SoC-internal routing, not board-specific.
+    endmenu
+
+    config USB_TASK_PRIORITY
+        int "USB Task Priority"
+        default 6
+        range 1 15
+        help
+            TinyUSB main task priority
+
+    config VENDOR_TASK_PRIORITY
+        int "Vendor Task Priority"
+        default 5
+        range 1 15
+        help
+            Task to receive JPG data from PC
+
+    config HID_TOUCH_ENABLE
+        bool "Enable HID Touch Report"
+        default y
+        help
+            Enable this option to allow HID touch events to be reported.
+            If disabled, touch events will not be processed or sent.
+
+    config HID_TASK_PRIORITY
+        int "HID Task Priority"
+        depends on  HID_TOUCH_ENABLE
+        default 5
+        range 1 15
+        help
+            Task to transmit touch data to PC
+
+    config TOUCH_TASK_PRIORITY
+        int "Touch Task Priority"
+        depends on  HID_TOUCH_ENABLE
+        default 5
+        range 1 15
+        help
+            Task to read touch data from i2c
+
+    config EXAMPLE_ENABLE_PRINT_FPS_RATE_VALUE
+        bool "enable print fps rate value"
+        default y
+
+    config EXAMPLE_LCD_BUF_COUNT
+        int "LCD Buffer Count"
+        default 2
+        range 1 3
+
+    choice
+        prompt "Choose the color format of the LCD frame buffer"
+        default LCD_PIXEL_FORMAT_RGB888
+        help
+            Must be RGB888 on this board: the TC358762 bridge needs RGB888, and this
+            chip's pre-3.0 silicon can't do RGB565->RGB888 bridge-side conversion (see
+            app_lcd.c). RGB565 is only safe for a panel that natively accepts RGB565.
+
+        config LCD_PIXEL_FORMAT_RGB565
+            bool "RGB565"
+
+        config LCD_PIXEL_FORMAT_RGB888
+            bool "RGB888"
+    endchoice
+endmenu
