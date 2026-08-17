@@ -108,6 +108,7 @@ static esp_lcd_panel_handle_t s_panel = NULL;
 static jpeg_decoder_handle_t s_jpgd = NULL;
 static void *s_fb[EXAMPLE_LCD_BUF_NUM];
 static uint8_t s_fb_index = 0;
+static bool s_blanked = false;
 
 static jpeg_decode_cfg_t s_decode_cfg = {
     .output_format = JPEG_DECODE_OUT_FORMAT_RGB888,
@@ -326,8 +327,20 @@ static esp_err_t dsi_panel_init(void)
     return ESP_OK;
 }
 
+void app_lcd_set_blank(bool blank)
+{
+    if (blank == s_blanked) {
+        return;
+    }
+    attiny_write(REG_PWM, blank ? 0 : 255);
+    s_blanked = blank;
+    ESP_LOGI(TAG, "Panel %s", blank ? "blanked (source quiet)" : "restored");
+}
+
 void app_lcd_draw(uint8_t *buf, uint32_t len, uint16_t width, uint16_t height)
 {
+    app_lcd_set_blank(false);
+
     static int fps_count = 0;
     static int64_t start_time = 0;
     fps_count++;

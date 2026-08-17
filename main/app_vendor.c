@@ -8,11 +8,20 @@
 #include "app_usb.h"
 #include "app_lcd.h"
 #include "esp_timer.h"
+#include "esp_rom_crc.h"
 #include "usb_frame.h"
 #include "usb_descriptors.h"
 
 static const char *TAG = "app_vendor";
 static frame_t *current_frame = NULL;
+
+// No frame within this window (screensaver/sleep/shutdown all just stop sending) blanks the panel.
+#define FRAME_TIMEOUT_MS 60000
+
+// Recomposition on another monitor can resend a byte-identical frame for this one; drop it
+// so it doesn't count as activity (e.g. wake the panel back up from blank).
+static uint32_t s_last_frame_crc;
+static bool s_have_last_frame_crc = false;
 
 //--------------------------------------------------------------------+
 // Vendor callbacks
@@ -44,8 +53,20 @@ void transfer_task(void *pvParameter)
     frame_allocate(6, CONFIG_USB_EXTEND_SCREEN_FRAME_LIMIT_B);
     frame_t *usr_frame = NULL;
     while (1) {
-        usr_frame = frame_get_filled();
-        app_lcd_draw(usr_frame->data,  usr_frame->info.total, usr_frame->info.width, usr_frame->info.height);
+        usr_frame = frame_get_filled(pdMS_TO_TICKS(FRAME_TIMEOUT_MS));
+        if (!usr_frame) {
+            app_lcd_set_blank(true);
+            continue;
+        }
+
+        uint32_t crc = esp_rom_crc32_le(0, usr_frame->data, usr_frame->info.total);
+        bool is_duplicate = s_have_last_frame_crc && crc == s_last_frame_crc;
+        s_last_frame_crc = crc;
+        s_have_last_frame_crc = true;
+
+        if (!is_duplicate) {
+            app_lcd_draw(usr_frame->data,  usr_frame->info.total, usr_frame->info.width, usr_frame->info.height);
+        }
         frame_return_empty(usr_frame);
     }
 }

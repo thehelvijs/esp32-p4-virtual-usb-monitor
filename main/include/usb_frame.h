@@ -7,6 +7,7 @@
 
 #include <stdint.h>
 #include "esp_err.h"
+#include "freertos/FreeRTOS.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -38,7 +39,12 @@ esp_err_t frame_add_data(frame_t *frame, const uint8_t *data, size_t data_len);
 
 frame_t *frame_get_empty(void);
 
-frame_t *frame_get_filled(void);
+/**
+ * @brief Get the next filled frame, waiting up to `timeout` ticks.
+ *
+ * @return The frame, or NULL if `timeout` elapsed with no frame received.
+ */
+frame_t *frame_get_filled(TickType_t timeout);
 
 #ifdef __cplusplus
 }

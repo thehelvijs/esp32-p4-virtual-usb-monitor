@@ -104,10 +104,10 @@ frame_t *frame_get_empty(void)
     }
 }
 
-frame_t *frame_get_filled(void)
+frame_t *frame_get_filled(TickType_t timeout)
 {
     frame_t *this_fb;
-    if (xQueueReceive(filled_fb_queue, &this_fb, portMAX_DELAY) == pdPASS) {
+    if (xQueueReceive(filled_fb_queue, &this_fb, timeout) == pdPASS) {
         return this_fb;
     } else {
         return NULL;

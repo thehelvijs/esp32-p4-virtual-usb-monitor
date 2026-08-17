@@ -48,6 +48,14 @@ esp_err_t app_lcd_init(void);
 void app_lcd_draw(uint8_t *buf, uint32_t len, uint16_t width, uint16_t height);
 
 /**
+ * @brief Cut or restore the backlight (no-op if already in the requested state).
+ *
+ * Used to blank the panel when the source has gone quiet (host asleep/off) instead
+ * of leaving the last received frame on screen forever.
+ */
+void app_lcd_set_blank(bool blank);
+
+/**
  * @brief Get the I2C bus shared with the display's power/backlight controller.
  *
  * The touch controller (FT5406) lives on the same physical I2C bus as the display's

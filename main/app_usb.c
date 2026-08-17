@@ -16,6 +16,7 @@
 #include "usb_descriptors.h"
 #include "device/usbd.h"
 #include "app_usb.h"
+#include "app_lcd.h"
 
 static const char *TAG = "app_usb";
 static usb_phy_handle_t s_phy_hdl;
@@ -106,6 +107,7 @@ void tud_suspend_cb(bool remote_wakeup_en)
 {
     (void) remote_wakeup_en;
     ESP_LOGI(TAG, "USB Suspend");
+    app_lcd_set_blank(true);
 }
 
 // Invoked when usb bus is resumed
